@@ -63,7 +63,7 @@ class MainActivity : FlutterActivity() {
     private fun answer(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "status" -> result.success(status())
-            "settings" -> result.success(Settings.all())
+            "settings" -> result.success(Settings.all() + ("version" to packageManager.getPackageInfo(packageName, 0).versionName))
             "set" -> {
                 Settings.set(call.argument<String>("key")!!, call.argument<Any>("value"))
                 result.success(null)

@@ -28,11 +28,13 @@ class Prefs {
       keepHistory = m['keepHistory']! as bool,
       setupDone = m['setupDone']! as bool,
       bubbleScale = m['bubbleScale']! as double,
+      version = m['version']! as String,
       languages = (m['languages']! as List).cast<String>(),
       words = (m['words']! as List).cast<String>();
 
   final bool enabled, removeFillers, livePreview, haptics, keepHistory, setupDone;
   final double bubbleScale;
+  final String version;
   final List<String> languages, words;
 }
 

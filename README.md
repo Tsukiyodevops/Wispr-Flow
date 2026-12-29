@@ -4,6 +4,26 @@ Speak instead of typing, in any Android app. A small mic button floats above the
 talk, tap done, and the text is typed where the cursor is. Everything runs on the phone, with Telegram's
 [TinyASR](https://github.com/dkaraush/tinyasr).
 
+![Tap the mic button, talk, and the text is in the message](docs/dictation.png)
+
+- **Private.** Your voice never leaves the phone. The internet is used only to download languages.
+- **Works in the keyboard you already have.** Tap the button, or hold it while you talk. Drag it wherever you like.
+- **75 languages.** English is built in; others are about 30 MB each. Choose several and Keyless tells them apart.
+- **Knows your words.** Add names and terms it should recognise.
+- **Stays away** from passwords and number fields.
+
+## Install
+
+For Android 11 or newer, on a 64-bit phone.
+
+1. Download the APK from the [latest release](https://github.com/inclinedadarsh/keyless/releases/latest) and open it.
+   Android asks you to allow installs from your browser the first time.
+2. Open Keyless, allow the microphone, and switch Keyless on under Accessibility.
+3. Open any chat, tap the text box, then the mic button.
+
+If Android says "Restricted setting" at step 2, open Keyless's app info, tap the three dots, choose "Allow restricted
+settings", and try again. Android does this to apps that don't come from a store.
+
 ## Build
 
 Only Docker is needed. The first run builds the toolchain image (Flutter, Android SDK and NDK, Rust).
@@ -52,6 +72,7 @@ cd native && cargo test --release                                      # engine
 - **Languages:** the English pack is in the app; the rest are downloaded from a pinned Hugging Face revision and checked
   against `packs.json`. With several languages chosen, the first four seconds or so decide which one is spoken.
 
-## Licences
+## Licence
 
-TinyASR: Apache-2.0. Silero VAD: MIT. Instrument Sans: SIL OFL 1.1.
+Keyless is under the [MIT licence](LICENSE). It includes TinyASR and its models (Apache-2.0), Silero VAD (MIT) and
+Instrument Sans (SIL OFL 1.1).

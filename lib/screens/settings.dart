@@ -51,9 +51,9 @@ class SettingsScreen extends StatelessWidget {
             Panel(
               children: [
                 _Row(
-                  'Licences',
-                  'Speech recognition by TinyASR',
-                  onTap: () => showLicensePage(context: context, applicationName: 'Keyless'),
+                  'Keyless ${p.version}',
+                  'Licences, and speech recognition by TinyASR',
+                  onTap: () => showLicensePage(context: context, applicationName: 'Keyless', applicationVersion: p.version),
                 ),
               ],
             ),

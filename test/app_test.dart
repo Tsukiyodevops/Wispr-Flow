@@ -9,7 +9,7 @@ class FakePhone {
   final status = {'microphone': true, 'accessibility': true, 'running': true, 'battery': false};
   final settings = <String, Object>{
     'enabled': true, 'removeFillers': true, 'livePreview': true, 'haptics': true, 'keepHistory': true, 'setupDone': true, //
-    'bubbleScale': 1.0, 'languages': ['en'], 'words': <String>[],
+    'bubbleScale': 1.0, 'version': '1.0.0', 'languages': ['en'], 'words': <String>[],
   };
   List<Map<String, Object?>> history = [];
   final calls = <String>[];
