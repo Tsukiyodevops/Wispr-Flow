@@ -1,5 +1,7 @@
 # Wispr Flow
 
+[![India No 1](https://img.shields.io/badge/India%20%231-Made%20in%20India%20%F0%9F%87%AE%F0%9F%87%B3-FF9933?style=for-the-badge)](https://github.com/Murlikumar99/Wispr-Flow)
+[![Download APK](https://img.shields.io/badge/Download-Release%20APK-138808?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Murlikumar99/Wispr-Flow/releases/latest)
 [![Android](https://img.shields.io/badge/Android-11%2B%20(API%2030%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Murlikumar99/Wispr-Flow/releases)
 [![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.14-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
