@@ -251,7 +251,8 @@ class KeylessService : AccessibilityService(), Bubble.Listener {
         Speech.end(t) { r ->
             if (running !== this) return@end
             if (r == null) return@end notice("Something went wrong. Try again.")
-            val text = Polish.clean(r.text, r.lang, Settings.removeFillers)
+            val cleaned = Polish.clean(r.text, r.lang, Settings.removeFillers)
+            val text = Polish.applyStyleAndSnippets(cleaned, Settings.snippets, Settings.style, Settings.smartFormatting)
             if (text.isEmpty()) {
                 return@end notice(if (silenced) "Another app was using the microphone" else if (loudest == 0f) "The microphone was silent" else "Didn't catch that")
             }

@@ -60,6 +60,43 @@ object Polish {
         return out.toString().trim()
     }
 
+    private val DUPLICATE_WORD = Regex("""\b(\p{L}+)\s+\1\b""", RegexOption.IGNORE_CASE)
+    private val SELF_CORRECT = Regex("""(?i)\b\w+\s+(?:actually|wait|sorry|no)\s+(?=\w+)""")
+
+    /** Applies smart repetition/self-correction cleanup, snippet expansion, and tone/style formatting. */
+    fun applyStyleAndSnippets(
+        text: String,
+        snippets: List<Map<String, Any?>>,
+        style: String,
+        smartFormatting: Boolean,
+    ): String {
+        var s = text.trim()
+        if (s.isEmpty()) return s
+        if (smartFormatting) {
+            s = DUPLICATE_WORD.replace(s, "$1")
+            s = SELF_CORRECT.replace(s, "")
+        }
+        for (item in snippets) {
+            val trigger = (item["trigger"] as? String)?.trim().orEmpty()
+            val expansion = (item["expansion"] as? String).orEmpty()
+            if (trigger.isNotEmpty() && expansion.isNotEmpty()) {
+                val pattern = Regex("""(?i)(?<!\w)${Regex.escape(trigger)}(?!\w)[.,!?]?""")
+                if (pattern.containsMatchIn(s)) {
+                    s = pattern.replace(s, Regex.escapeReplacement(expansion))
+                }
+            }
+        }
+        return when (style) {
+            "casual" -> if (s.endsWith(".") && s.count { it == '.' } == 1) s.dropLast(1) else s
+            "very_casual" -> {
+                val lower = s.lowercase()
+                if (lower.endsWith(".") && lower.count { it == '.' } == 1) lower.dropLast(1) else lower
+            }
+            "excited" -> if (s.endsWith(".")) "${s.dropLast(1)}!" else if (s.last() !in ".!?") "$s!" else s
+            else -> s
+        }.trim()
+    }
+
     /**
      * What to type so `text` reads on from `before` and into `after`, the characters around the cursor (null: unknown,
      * so nothing is assumed).

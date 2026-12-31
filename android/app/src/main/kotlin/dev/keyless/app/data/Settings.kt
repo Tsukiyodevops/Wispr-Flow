@@ -17,11 +17,35 @@ object Settings {
         return JSONArray(s).let { a -> List(a.length()) { a.getString(it) } }
     }
 
+    private fun mapList(k: String): List<Map<String, Any?>> {
+        val s = p.getString(k, null) ?: return emptyList()
+        return try {
+            val arr = JSONArray(s)
+            List(arr.length()) { i ->
+                val obj = arr.getJSONObject(i)
+                buildMap {
+                    val keys = obj.keys()
+                    while (keys.hasNext()) {
+                        val key = keys.next()
+                        put(key, obj.get(key))
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
     /** Languages to listen for; with several, the spoken one is detected. Never empty. */
     val languages get() = list("languages", listOf("en")).ifEmpty { listOf("en") }
     val words get() = list("words", emptyList())
+    val snippets get() = mapList("snippets")
+    val notes get() = mapList("notes")
+    val style get() = p.getString("style", "casual") ?: "casual"
     val enabled get() = p.getBoolean("enabled", true)
     val removeFillers get() = p.getBoolean("removeFillers", true)
+    val smartFormatting get() = p.getBoolean("smartFormatting", true)
+    val interactionSounds get() = p.getBoolean("interactionSounds", true)
     val livePreview get() = p.getBoolean("livePreview", true)
     val haptics get() = p.getBoolean("haptics", true)
     val keepHistory get() = p.getBoolean("keepHistory", true)
@@ -39,9 +63,10 @@ object Settings {
     fun set(key: String, value: Any?) {
         val e = p.edit()
         when (key) {
-            "enabled", "removeFillers", "livePreview", "haptics", "keepHistory", "setupDone" -> e.putBoolean(key, value as Boolean)
+            "enabled", "removeFillers", "smartFormatting", "interactionSounds", "livePreview", "haptics", "keepHistory", "setupDone" -> e.putBoolean(key, value as Boolean)
             "bubbleScale" -> e.putFloat(key, (value as Number).toFloat())
-            "languages", "words" -> e.putString(key, JSONArray(value as List<*>).toString())
+            "style" -> e.putString(key, value as String)
+            "languages", "words", "snippets", "notes" -> e.putString(key, JSONArray(value as List<*>).toString())
             else -> throw IllegalArgumentException("no setting called $key")
         }
         e.apply()
@@ -49,8 +74,9 @@ object Settings {
     }
 
     fun all() = mapOf(
-        "enabled" to enabled, "removeFillers" to removeFillers, "livePreview" to livePreview, "haptics" to haptics,
+        "enabled" to enabled, "removeFillers" to removeFillers, "smartFormatting" to smartFormatting,
+        "interactionSounds" to interactionSounds, "livePreview" to livePreview, "haptics" to haptics,
         "keepHistory" to keepHistory, "bubbleScale" to bubbleScale.toDouble(), "setupDone" to setupDone,
-        "languages" to languages, "words" to words,
+        "style" to style, "languages" to languages, "words" to words, "snippets" to snippets, "notes" to notes,
     )
 }

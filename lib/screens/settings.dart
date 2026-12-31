@@ -32,6 +32,7 @@ class SettingsScreen extends StatelessWidget {
                   onTap: () => open(WordsScreen(device)),
                 ),
                 _Toggle('Remove "um" and "uh"', 'In English', p.removeFillers, (v) => device.set('removeFillers', v)),
+                _Toggle('Smart formatting', 'Clean repeated words and self-corrections', p.smartFormatting, (v) => device.set('smartFormatting', v)),
               ],
             ),
             const Heading('Mic button'),

@@ -19,23 +19,57 @@ class Status {
   bool get ready => microphone && accessibility && running;
 }
 
+class Snippet {
+  const Snippet({required this.trigger, required this.expansion});
+
+  factory Snippet.fromMap(Map<Object?, Object?> m) =>
+      Snippet(trigger: (m['trigger'] as String?) ?? '', expansion: (m['expansion'] as String?) ?? '');
+
+  final String trigger, expansion;
+
+  Map<String, String> toMap() => {'trigger': trigger, 'expansion': expansion};
+}
+
+class ScratchNote {
+  const ScratchNote({required this.id, required this.title, required this.text, required this.updatedAt});
+
+  factory ScratchNote.fromMap(Map<Object?, Object?> m) => ScratchNote(
+    id: (m['id'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch,
+    title: (m['title'] as String?) ?? 'Untitled',
+    text: (m['text'] as String?) ?? '',
+    updatedAt: (m['updatedAt'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch,
+  );
+
+  final int id, updatedAt;
+  final String title, text;
+
+  Map<String, Object> toMap() => {'id': id, 'title': title, 'text': text, 'updatedAt': updatedAt};
+}
+
 class Prefs {
   Prefs(Map<Object?, Object?> m)
     : enabled = m['enabled']! as bool,
       removeFillers = m['removeFillers']! as bool,
+      smartFormatting = (m['smartFormatting'] as bool?) ?? true,
+      interactionSounds = (m['interactionSounds'] as bool?) ?? true,
       livePreview = m['livePreview']! as bool,
       haptics = m['haptics']! as bool,
       keepHistory = m['keepHistory']! as bool,
       setupDone = m['setupDone']! as bool,
       bubbleScale = m['bubbleScale']! as double,
       version = m['version']! as String,
+      style = (m['style'] as String?) ?? 'casual',
       languages = (m['languages']! as List).cast<String>(),
-      words = (m['words']! as List).cast<String>();
+      words = (m['words']! as List).cast<String>(),
+      snippets = [for (final s in ((m['snippets'] as List?) ?? const [])) Snippet.fromMap(s as Map<Object?, Object?>)],
+      notes = [for (final n in ((m['notes'] as List?) ?? const [])) ScratchNote.fromMap(n as Map<Object?, Object?>)];
 
-  final bool enabled, removeFillers, livePreview, haptics, keepHistory, setupDone;
+  final bool enabled, removeFillers, smartFormatting, interactionSounds, livePreview, haptics, keepHistory, setupDone;
   final double bubbleScale;
-  final String version;
+  final String version, style;
   final List<String> languages, words;
+  final List<Snippet> snippets;
+  final List<ScratchNote> notes;
 }
 
 class Dictation {
