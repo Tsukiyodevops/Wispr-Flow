@@ -59,6 +59,10 @@ class Prefs {
       bubbleScale = m['bubbleScale']! as double,
       version = m['version']! as String,
       style = (m['style'] as String?) ?? 'casual',
+      aiProvider = (m['aiProvider'] as String?) ?? 'offline',
+      aiApiKey = (m['aiApiKey'] as String?) ?? '',
+      aiModel = (m['aiModel'] as String?) ?? '',
+      aiBaseUrl = (m['aiBaseUrl'] as String?) ?? '',
       languages = (m['languages']! as List).cast<String>(),
       words = (m['words']! as List).cast<String>(),
       snippets = [for (final s in ((m['snippets'] as List?) ?? const [])) Snippet.fromMap(s as Map<Object?, Object?>)],
@@ -66,7 +70,7 @@ class Prefs {
 
   final bool enabled, removeFillers, smartFormatting, interactionSounds, livePreview, haptics, keepHistory, setupDone;
   final double bubbleScale;
-  final String version, style;
+  final String version, style, aiProvider, aiApiKey, aiModel, aiBaseUrl;
   final List<String> languages, words;
   final List<Snippet> snippets;
   final List<ScratchNote> notes;

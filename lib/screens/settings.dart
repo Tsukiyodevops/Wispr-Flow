@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../ai_client.dart';
 import '../device.dart';
 import '../theme.dart';
+import 'ai_settings.dart';
 import 'languages.dart';
 import 'showcase.dart';
 import 'words.dart';
@@ -33,6 +35,18 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 _Toggle('Remove "um" and "uh"', 'In English', p.removeFillers, (v) => device.set('removeFillers', v)),
                 _Toggle('Smart formatting', 'Clean repeated words and self-corrections', p.smartFormatting, (v) => device.set('smartFormatting', v)),
+              ],
+            ),
+            const Heading('AI & API Keys'),
+            Panel(
+              children: [
+                _Row(
+                  'AI Provider',
+                  AiClient.isConfigured(p)
+                      ? '${aiProviderById(p.aiProvider).name} • Key saved'
+                      : 'On-Device (Offline) • Tap to add API key',
+                  onTap: () => open(AiSettingsScreen(device)),
+                ),
               ],
             ),
             const Heading('Mic button'),

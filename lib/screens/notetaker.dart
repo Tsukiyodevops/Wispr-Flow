@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../ai_client.dart';
 import '../device.dart';
 import '../theme.dart';
+import 'ai_settings.dart';
 
 /// Multi-person AI Notetaker: live transcription, speaker labeling & correction,
 /// automatic summary, action items, Ask AI Q&A, and searchable meeting history.
@@ -407,6 +409,8 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
   late Meeting _meeting;
   final _askCtrl = TextEditingController();
   final List<(String q, String a)> _qa = [];
+  bool _asking = false;
+  bool _summarizing = false;
 
   @override
   void initState() {
@@ -494,12 +498,59 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
     ));
   }
 
-  void _ask() {
+  Future<void> _ask() async {
     final q = _askCtrl.text.trim();
-    if (q.isEmpty) return;
+    if (q.isEmpty || _asking) return;
     _askCtrl.clear();
+    final p = widget.device.prefs;
+    if (AiClient.isConfigured(p)) {
+      setState(() => _asking = true);
+      try {
+        final transcript = _meeting.segments.map((s) => '${s.speaker}: ${s.text}').join('\n');
+        final ans = await AiClient.ask(
+          p!,
+          system: 'Answer questions concisely based only on this meeting transcript.',
+          prompt: 'Meeting: ${_meeting.title}\n\nTranscript:\n$transcript\n\nQuestion: $q',
+        );
+        if (mounted) setState(() => _qa.add((q, ans)));
+        return;
+      } catch (e) {
+        if (mounted) {
+          final fallback = _MeetingAnalyzer.answer(_meeting, q);
+          setState(() => _qa.add((q, '$fallback\n\n(API fallback: $e)')));
+        }
+        return;
+      } finally {
+        if (mounted) setState(() => _asking = false);
+      }
+    }
     final answer = _MeetingAnalyzer.answer(_meeting, q);
     setState(() => _qa.add((q, answer)));
+  }
+
+  Future<void> _enhanceSummaryWithAi() async {
+    final p = widget.device.prefs;
+    if (!AiClient.isConfigured(p) || _summarizing) return;
+    setState(() => _summarizing = true);
+    try {
+      final transcript = _meeting.segments.map((s) => '${s.speaker}: ${s.text}').join('\n');
+      final res = await AiClient.ask(
+        p!,
+        system: 'Summarize this meeting in 3-5 bullet points with key decisions and next steps.',
+        prompt: 'Meeting: ${_meeting.title}\n\n$transcript',
+      );
+      await _persist(Meeting(
+        id: _meeting.id,
+        title: _meeting.title,
+        durationSec: _meeting.durationSec,
+        speakers: _meeting.speakers,
+        segments: _meeting.segments,
+        summary: res,
+        actionItems: _meeting.actionItems,
+      ));
+    } finally {
+      if (mounted) setState(() => _summarizing = false);
+    }
   }
 
   @override
@@ -550,7 +601,18 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
             ListView(
               padding: const EdgeInsets.fromLTRB(gutter, 14, gutter, 32),
               children: [
-                const Heading('Summary'),
+                Heading(
+                  'Summary',
+                  trailing: AiClient.isConfigured(widget.device.prefs)
+                      ? TextButton(
+                          onPressed: _summarizing ? null : _enhanceSummaryWithAi,
+                          child: Text(_summarizing ? 'Summarizing…' : 'AI Summarize'),
+                        )
+                      : TextButton(
+                          onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AiSettingsScreen(widget.device))),
+                          child: const Text('Add AI Key'),
+                        ),
+                ),
                 Panel(
                   children: [
                     Padding(
@@ -640,7 +702,7 @@ class _MeetingDetailScreenState extends State<MeetingDetailScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        FilledButton(onPressed: _ask, child: const Text('Ask')),
+                        FilledButton(onPressed: _asking ? null : _ask, child: Text(_asking ? '…' : 'Ask')),
                       ],
                     ),
                   ),

@@ -42,6 +42,10 @@ object Settings {
     val snippets get() = mapList("snippets")
     val notes get() = mapList("notes")
     val style get() = p.getString("style", "casual") ?: "casual"
+    val aiProvider get() = p.getString("aiProvider", "offline") ?: "offline"
+    val aiApiKey get() = p.getString("aiApiKey", "") ?: ""
+    val aiModel get() = p.getString("aiModel", "") ?: ""
+    val aiBaseUrl get() = p.getString("aiBaseUrl", "") ?: ""
     val enabled get() = p.getBoolean("enabled", true)
     val removeFillers get() = p.getBoolean("removeFillers", true)
     val smartFormatting get() = p.getBoolean("smartFormatting", true)
@@ -65,7 +69,7 @@ object Settings {
         when (key) {
             "enabled", "removeFillers", "smartFormatting", "interactionSounds", "livePreview", "haptics", "keepHistory", "setupDone" -> e.putBoolean(key, value as Boolean)
             "bubbleScale" -> e.putFloat(key, (value as Number).toFloat())
-            "style" -> e.putString(key, value as String)
+            "style", "aiProvider", "aiApiKey", "aiModel", "aiBaseUrl" -> e.putString(key, value as String)
             "languages", "words", "snippets", "notes" -> e.putString(key, JSONArray(value as List<*>).toString())
             else -> throw IllegalArgumentException("no setting called $key")
         }
@@ -77,6 +81,7 @@ object Settings {
         "enabled" to enabled, "removeFillers" to removeFillers, "smartFormatting" to smartFormatting,
         "interactionSounds" to interactionSounds, "livePreview" to livePreview, "haptics" to haptics,
         "keepHistory" to keepHistory, "bubbleScale" to bubbleScale.toDouble(), "setupDone" to setupDone,
-        "style" to style, "languages" to languages, "words" to words, "snippets" to snippets, "notes" to notes,
+        "style" to style, "aiProvider" to aiProvider, "aiApiKey" to aiApiKey, "aiModel" to aiModel, "aiBaseUrl" to aiBaseUrl,
+        "languages" to languages, "words" to words, "snippets" to snippets, "notes" to notes,
     )
 }
