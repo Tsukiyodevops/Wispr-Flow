@@ -11,7 +11,7 @@
 [![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-APK%20%26%20IPA%20CI-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/Murlikumar99/Wispr-Flow/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-Speak instead of typing, in any Android or iOS app (`com.wispr.flowapp`). A frosted-glass mic button floats above your keyboard whenever one is open: tap it, talk naturally, tap done, and polished text is typed right where your cursor is. Core speech recognition runs **100% offline** on your phone with [TinyASR](https://github.com/dkaraush/tinyasr) and **Silero VAD**, with optional **Bring-Your-Own-Key (BYOK)** cloud AI support for **Claude, ChatGPT, Gemini, Groq, OpenRouter, Mistral, and Custom OpenAI-compatible APIs**.
+**Speak instead of typing, in any Android or iOS app (`com.wispr.flowapp`).** A **frosted-glass mic button** floats above your keyboard whenever one is open: **tap it, talk naturally, tap done**, and **polished text** is typed right where your cursor is. Core speech recognition runs **100% offline** on your phone with [**TinyASR**](https://github.com/dkaraush/tinyasr) and **Silero VAD**, with optional **Bring-Your-Own-Key (BYOK)** cloud AI support for **Claude, ChatGPT, Gemini, Groq, OpenRouter, Mistral, and Custom OpenAI-compatible APIs**.
 
 ---
 
@@ -32,13 +32,13 @@ Speak instead of typing, in any Android or iOS app (`com.wispr.flowapp`). A fros
 ### End-to-End Architecture Pipeline
 
 1. **Voice Input (`KeylessService` on Android / `AVAudioEngine` on iOS)**
-   - On **Android**, a single lightweight `AccessibilityService` (`KeylessService.kt`) watches for the on-screen keyboard window (`TYPE_INPUT_METHOD`), draws the floating frosted-glass mic button above it (requiring no separate "Display over other apps" permission), and hides automatically on password fields, number/date fields, and the lock screen.
-   - On **iPhone / iOS**, `AppDelegate.swift` uses `AVAudioEngine` + `SFSpeechRecognizer` to stream live microphone audio and partial speech recognition directly into the Scratchpad and AI Notetaker.
+   - On **Android**, a single lightweight **`AccessibilityService`** (`KeylessService.kt`) watches for the on-screen keyboard window (`TYPE_INPUT_METHOD`), draws the **floating frosted-glass mic button** above it (requiring **no separate "Display over other apps" permission**), and **hides automatically** on password fields, number/date fields, and the lock screen.
+   - On **iPhone / iOS**, **`AppDelegate.swift`** uses **`AVAudioEngine`** + **`SFSpeechRecognizer`** to stream **live microphone audio** and partial speech recognition directly into the **Scratchpad** and **AI Notetaker**.
 
 2. **On-Device AI Engine (`native/engine` in Rust)**
-   - Audio is streamed at 16 kHz into a dedicated native worker thread (`Speech.kt` → `Native.kt` → Rust JNI).
-   - **Silero VAD** segments natural speech pauses in real time, **tinylid** identifies the spoken language automatically when multiple languages are enabled, and **TinyASR** transcribes sentence-by-sentence while you speak so finalization is near-instant.
-   - The English pack is bundled directly inside the app; **75+ additional languages** (~30 MB each) can be downloaded on demand from a pinned Hugging Face revision verified against `packs.json`.
+   - Audio is streamed at **16 kHz** into a dedicated native worker thread (`Speech.kt` → `Native.kt` → **Rust JNI**).
+   - **Silero VAD** segments natural speech pauses in real time, **tinylid** identifies the spoken language automatically when multiple languages are enabled, and **TinyASR** transcribes **sentence-by-sentence** while you speak so finalization is **near-instant**.
+   - The **English pack is bundled directly inside the app**; **75+ additional languages** (~30 MB each) can be downloaded on demand from a pinned Hugging Face revision verified against `packs.json`.
 
 3. **Smart Polish, Snippets, Tone Styles & Optional Cloud AI (`Polish.kt` + `AiClient`)**
    - **Filler & Repetition Cleanup:** Automatically strips English fillers (`um`, `uh`, `erm`), repeated words (`the the`, `by by`), and common mid-sentence self-corrections (`friday actually monday`).
@@ -137,16 +137,16 @@ Wispr-Flow/
 
 ## Install
 
-### Android (11+ / 64-bit ARM64)
-1. Download `wispr-flow-arm64-release.apk` from the [latest release](https://github.com/Murlikumar99/Wispr-Flow/releases/latest) and install it.
-2. Open **Wispr Flow**, tap **Allow** on **Microphone**, and **Enable** **Wispr Flow** under Android Accessibility settings.
-3. Open any app, tap any text field, and tap the floating mic button above your keyboard.
+### **Android (`11+` / 64-bit ARM64)**
+1. **Download `wispr-flow-arm64-release.apk`** from the [**latest release**](https://github.com/Murlikumar99/Wispr-Flow/releases/latest) and install it.
+2. Open **Wispr Flow**, tap **Allow** on **Microphone**, and **Enable** **Wispr Flow** under **Android Accessibility settings**.
+3. Open **any app**, tap any text field, and tap the **floating mic button** above your keyboard.
 
-> **Restricted setting on Android 13+:** If Accessibility is greyed out after sideloading, tap **"Can't switch it on? Allow restricted settings →"** in Setup, tap the three-dot menu (⋮) in App Info, choose **Allow restricted settings**, then enable Accessibility.
+> **Restricted setting on Android 13+:** If Accessibility is greyed out after sideloading, tap **"Can't switch it on? Allow restricted settings →"** in Setup, tap the **three-dot menu (⋮)** in App Info, choose **Allow restricted settings**, then **enable Accessibility**.
 
-### iPhone / iOS
-1. Download `wispr-flow-ios-unsigned.ipa` from the [latest release](https://github.com/Murlikumar99/Wispr-Flow/releases/latest).
-2. Sign and install it with Xcode, AltStore, or Sideloadly, then grant Microphone & Speech Recognition permissions when prompted.
+### **iPhone / iOS**
+1. **Download `wispr-flow-ios-unsigned.ipa`** from the [**latest release**](https://github.com/Murlikumar99/Wispr-Flow/releases/latest).
+2. **Sign and install** it with **Xcode**, **AltStore**, or **Sideloadly**, then grant **Microphone** & **Speech Recognition** permissions when prompted.
 
 ---
 
