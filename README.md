@@ -11,7 +11,10 @@
 [![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-APK%20%26%20IPA%20CI-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/Murlikumar99/Wispr-Flow/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-**Speak instead of typing, in any Android or iOS app (`com.wispr.flowapp`).** A **frosted-glass mic button** floats above your keyboard whenever one is open: **tap it, talk naturally, tap done**, and **polished text** is typed right where your cursor is. Core speech recognition runs **100% offline** on your phone with [**TinyASR**](https://github.com/dkaraush/tinyasr) and **Silero VAD**, with optional **Bring-Your-Own-Key (BYOK)** cloud AI support for **Claude, ChatGPT, Gemini, Groq, OpenRouter, Mistral, and Custom OpenAI-compatible APIs**.
+**Speak instead of typing, in any Android or iOS app (`com.wispr.flowapp`).** A **`frosted-glass mic button`** floats above your keyboard whenever one is open: **`tap it, talk naturally, tap done`**, and **`polished text`** is typed right where your cursor is. Core speech recognition runs **`100% offline`** on your phone with [**`TinyASR`**](https://github.com/dkaraush/tinyasr) and **`Silero VAD`**, with optional **`Bring-Your-Own-Key (BYOK)`** cloud AI support for **`Claude`**, **`ChatGPT`**, **`Gemini`**, **`Groq`**, **`OpenRouter`**, **`Mistral`**, and **`Custom OpenAI-compatible APIs`**.
+
+> [!IMPORTANT]
+> **Privacy-First Architecture:** Your voice audio never leaves your device for speech-to-text. Internet access is used **only** if you download extra offline language packs or optionally configure your own AI API key.
 
 ---
 
@@ -60,7 +63,8 @@
 | **Android** | Android 11+ (API 30+) | `arm64-v8a` | `wispr-flow-arm64-release.apk` | Floating keyboard mic overlay in every app, offline TinyASR + Silero VAD (75+ languages), AI Notetaker, Scratchpad, Snippets, Dictionary, Tone Styles, BYOK AI |
 | **iPhone / iOS** | iOS 13+ | `arm64` | `wispr-flow-ios-unsigned.ipa` | Native Swift Runner (`AppDelegate.swift`), `AVAudioEngine` + `SFSpeechRecognizer`, full 5-tab Glassmorphism UI, Scratchpad, Snippets, Dictionary, Tone Styles, AI Notetaker, BYOK AI |
 
-> **Note on iOS IPA:** The CI workflow builds an unsigned `.ipa` (`flutter build ios --release --no-codesign`) because Apple requires a personal or organization Apple Developer certificate to sign apps for physical iPhones. You can sign and install `wispr-flow-ios-unsigned.ipa` using Xcode, AltStore, or Sideloadly.
+> [!TIP]
+> **Multi-Speaker AI Notetaker:** Tap participant chips (**`You`**, **`Rahul`**, **`Aman`**, **`Priya`**, or **`+ Speaker`**) during a meeting to label speakers live, or tap any speaker badge afterward for **Speaker Correction**, **AI Summary**, **Action Items**, and **Ask AI**.
 
 ---
 
