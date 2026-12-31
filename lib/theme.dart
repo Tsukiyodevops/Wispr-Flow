@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:material_ui/material_ui.dart';
 
 const accent = Color(0xFFFF6B4A);
@@ -75,7 +77,82 @@ ThemeData keylessTheme(Brightness b) {
   );
 }
 
-/// A group of rows on one card.
+/// Soft ambient gradient behind frosted glass surfaces.
+class GlassBackdrop extends StatelessWidget {
+  const GlassBackdrop({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: dark
+              ? const [Color(0xFF101116), Color(0xFF1B1629), Color(0xFF111A1E), Color(0xFF121318)]
+              : const [Color(0xFFF6F3FA), Color(0xFFEDE7F8), Color(0xFFEBF5F0), Color(0xFFFAF7EE)],
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Frosted glass container with backdrop blur and luminous border.
+class GlassSurface extends StatelessWidget {
+  const GlassSurface({
+    super.key,
+    required this.child,
+    this.borderRadius = 20,
+    this.blur = 18,
+    this.tint,
+    this.borderColor,
+  });
+
+  final Widget child;
+  final double borderRadius;
+  final double blur;
+  final Color? tint;
+  final Color? borderColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final fill = tint ?? (dark ? const Color(0xFF1E2029).withValues(alpha: 0.62) : Colors.white.withValues(alpha: 0.68));
+    final border = borderColor ?? (dark ? Colors.white.withValues(alpha: 0.14) : Colors.white.withValues(alpha: 0.85));
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(borderRadius),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: dark ? 0.28 : 0.06),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(borderRadius),
+              border: Border.all(color: border, width: 1.1),
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A group of rows on one frosted glass card.
 class Panel extends StatelessWidget {
   const Panel({super.key, required this.children});
 
@@ -83,14 +160,9 @@ class Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    return Material(
-      color: c.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: c.outlineVariant),
-      ),
-      clipBehavior: Clip.antiAlias,
+    return GlassSurface(
+      borderRadius: 20,
+      blur: 18,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

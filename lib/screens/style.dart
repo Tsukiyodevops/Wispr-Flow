@@ -62,16 +62,10 @@ class StyleTab extends StatelessWidget {
         ),
         const SizedBox(height: 22),
         for (final s in _styles) ...[
-          Material(
-            color: c.surfaceContainerLow,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-              side: BorderSide(
-                color: current == s.id ? const Color(0xFF6E44B8) : c.outlineVariant,
-                width: current == s.id ? 1.8 : 1,
-              ),
-            ),
-            clipBehavior: Clip.antiAlias,
+          GlassSurface(
+            borderRadius: 20,
+            blur: 18,
+            borderColor: current == s.id ? const Color(0xFF6E44B8) : null,
             child: InkWell(
               onTap: () => device.set('style', s.id),
               child: Padding(
@@ -95,7 +89,7 @@ class StyleTab extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: c.surface,
+                        color: c.surface.withValues(alpha: 0.55),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(

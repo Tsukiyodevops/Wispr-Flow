@@ -27,23 +27,30 @@ class ScratchpadTab extends StatelessWidget {
       return Center(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(gutter, 0, gutter, 80),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.note_add_outlined, size: 46, color: c.onSurfaceVariant),
-              const SizedBox(height: 14),
-              Text(
-                'Capture quick thoughts\nwith your voice',
-                textAlign: TextAlign.center,
-                style: t.titleMedium,
+          child: GlassSurface(
+            borderRadius: 24,
+            blur: 20,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.note_add_outlined, size: 46, color: c.onSurfaceVariant),
+                  const SizedBox(height: 14),
+                  Text(
+                    'Capture quick thoughts\nwith your voice',
+                    textAlign: TextAlign.center,
+                    style: t.titleMedium,
+                  ),
+                  const SizedBox(height: 18),
+                  FilledButton(
+                    style: FilledButton.styleFrom(backgroundColor: const Color(0xFF282730), foregroundColor: Colors.white),
+                    onPressed: () => _openNote(context),
+                    child: const Text('Create a note'),
+                  ),
+                ],
               ),
-              const SizedBox(height: 18),
-              FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: const Color(0xFF282730), foregroundColor: Colors.white),
-                onPressed: () => _openNote(context),
-                child: const Text('Create a note'),
-              ),
-            ],
+            ),
           ),
         ),
       );

@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,6 +40,13 @@ class _HomeScreenState extends State<HomeScreen> {
         setState(() => _tab = i);
       }),
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        flexibleSpace: ClipRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: Container(color: c.surface.withValues(alpha: 0.55)),
+          ),
+        ),
         leading: Builder(
           builder: (ctx) => IconButton(
             tooltip: 'Menu',
@@ -78,47 +87,45 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(width: 4),
         ],
       ),
-      body: SafeArea(
-        bottom: false,
-        child: Stack(
-          children: [
-            IndexedStack(
-              index: _tab,
-              children: [
-                _HomeTab(widget.device),
-                DictionaryTab(widget.device),
-                SnippetsTab(widget.device),
-                StyleTab(widget.device),
-                ScratchpadTab(widget.device),
-              ],
-            ),
-            // Floating pill bottom navigation bar matching Wispr Flow
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: 12 + MediaQuery.paddingOf(context).bottom,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                decoration: BoxDecoration(
-                  color: c.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(36),
-                  border: Border.all(color: c.outlineVariant.withValues(alpha: 0.7)),
-                  boxShadow: [
-                    BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 18, offset: const Offset(0, 6)),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    _NavItem(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: 'Home', active: _tab == 0, onTap: () => setState(() => _tab = 0)),
-                    _NavItem(icon: Icons.psychology_outlined, activeIcon: Icons.psychology_rounded, label: 'Dictionary', active: _tab == 1, onTap: () => setState(() => _tab = 1)),
-                    _NavItem(icon: Icons.content_cut_rounded, activeIcon: Icons.content_cut_rounded, label: 'Snippets', active: _tab == 2, onTap: () => setState(() => _tab = 2)),
-                    _NavItem(icon: Icons.text_fields_rounded, activeIcon: Icons.text_fields_rounded, label: 'Style', active: _tab == 3, onTap: () => setState(() => _tab = 3)),
-                    _NavItem(icon: Icons.sticky_note_2_outlined, activeIcon: Icons.sticky_note_2_rounded, label: 'Scratchpad', active: _tab == 4, onTap: () => setState(() => _tab = 4)),
-                  ],
+      body: GlassBackdrop(
+        child: SafeArea(
+          bottom: false,
+          child: Stack(
+            children: [
+              IndexedStack(
+                index: _tab,
+                children: [
+                  _HomeTab(widget.device),
+                  DictionaryTab(widget.device),
+                  SnippetsTab(widget.device),
+                  StyleTab(widget.device),
+                  ScratchpadTab(widget.device),
+                ],
+              ),
+              // Frosted glass floating pill bottom navigation bar
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: 12 + MediaQuery.paddingOf(context).bottom,
+                child: GlassSurface(
+                  borderRadius: 36,
+                  blur: 24,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                    child: Row(
+                      children: [
+                        _NavItem(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: 'Home', active: _tab == 0, onTap: () => setState(() => _tab = 0)),
+                        _NavItem(icon: Icons.psychology_outlined, activeIcon: Icons.psychology_rounded, label: 'Dictionary', active: _tab == 1, onTap: () => setState(() => _tab = 1)),
+                        _NavItem(icon: Icons.content_cut_rounded, activeIcon: Icons.content_cut_rounded, label: 'Snippets', active: _tab == 2, onTap: () => setState(() => _tab = 2)),
+                        _NavItem(icon: Icons.text_fields_rounded, activeIcon: Icons.text_fields_rounded, label: 'Style', active: _tab == 3, onTap: () => setState(() => _tab = 3)),
+                        _NavItem(icon: Icons.sticky_note_2_outlined, activeIcon: Icons.sticky_note_2_rounded, label: 'Scratchpad', active: _tab == 4, onTap: () => setState(() => _tab = 4)),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -392,22 +399,24 @@ class _StatCard extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 2),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-        decoration: BoxDecoration(
-          color: c.surfaceContainerHighest.withValues(alpha: 0.65),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(headline, style: TextStyle(fontFamily: 'serif', fontSize: 42, fontWeight: FontWeight.w500, color: headlineColor, height: 1.08)),
-            const SizedBox(height: 8),
-            Text(title, textAlign: TextAlign.center, style: t.bodyMedium),
-            const SizedBox(height: 2),
-            Text(subtitle, textAlign: TextAlign.center, style: t.bodySmall!.copyWith(color: c.onSurfaceVariant)),
-          ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: GlassSurface(
+          borderRadius: 22,
+          blur: 20,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(headline, style: TextStyle(fontFamily: 'serif', fontSize: 42, fontWeight: FontWeight.w500, color: headlineColor, height: 1.08)),
+                const SizedBox(height: 8),
+                Text(title, textAlign: TextAlign.center, style: t.bodyMedium),
+                const SizedBox(height: 2),
+                Text(subtitle, textAlign: TextAlign.center, style: t.bodySmall!.copyWith(color: c.onSurfaceVariant)),
+              ],
+            ),
+          ),
         ),
       ),
     );

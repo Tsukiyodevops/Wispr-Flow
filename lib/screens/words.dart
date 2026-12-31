@@ -58,36 +58,36 @@ class DictionaryTab extends StatelessWidget {
         ListView(
           padding: const EdgeInsets.fromLTRB(gutter, 10, gutter, 110),
           children: [
-            Container(
-              padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFAF9E6),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: c.outlineVariant),
-              ),
-              child: Column(
-                children: [
-                  const Text(
-                    'Flow speaks the way\nyou speak',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontFamily: 'serif', fontSize: 28, height: 1.12, color: Color(0xFF17181C)),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Flow learns your unique words — personal terms, company jargon, industry lingo.',
-                    textAlign: TextAlign.center,
-                    style: t.bodyMedium!.copyWith(color: const Color(0xFF45464C)),
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(backgroundColor: const Color(0xFF282730), foregroundColor: Colors.white),
-                      onPressed: () => _openAdd(context),
-                      child: const Text('Add new word'),
+            GlassSurface(
+              borderRadius: 22,
+              blur: 20,
+              tint: const Color(0xFFFAF9E6).withValues(alpha: 0.78),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+                child: Column(
+                  children: [
+                    const Text(
+                      'Flow speaks the way\nyou speak',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontFamily: 'serif', fontSize: 28, height: 1.12, color: Color(0xFF17181C)),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 10),
+                    Text(
+                      'Flow learns your unique words — personal terms, company jargon, industry lingo.',
+                      textAlign: TextAlign.center,
+                      style: t.bodyMedium!.copyWith(color: const Color(0xFF45464C)),
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(backgroundColor: const Color(0xFF282730), foregroundColor: Colors.white),
+                        onPressed: () => _openAdd(context),
+                        child: const Text('Add new word'),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 20),
