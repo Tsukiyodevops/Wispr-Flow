@@ -77,7 +77,7 @@ void main() {
     phone.settings['setupDone'] = false;
     phone.status['accessibility'] = phone.status['running'] = false;
     await open(t);
-    final start = find.widgetWithText(FilledButton, 'Start using Keyless');
+    final start = find.widgetWithText(FilledButton, 'Start using Wispr Flow');
     expect(t.widget<FilledButton>(start).onPressed, isNull);
     phone.status['accessibility'] = phone.status['running'] = true;
     phone.send('service');

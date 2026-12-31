@@ -4,7 +4,7 @@ import '../device.dart';
 import '../theme.dart';
 import 'showcase.dart';
 
-/// The permissions, one after the other, each with its reason.
+/// Simple, modern Glassmorphism onboarding & permission setup.
 class SetupScreen extends StatelessWidget {
   const SetupScreen(this.device, {super.key});
 
@@ -16,44 +16,74 @@ class SetupScreen extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     final s = device.status;
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(gutter, 40, gutter, 24),
-                children: [
-                  Text('Speak instead\nof typing.', style: t.displaySmall),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Keyless adds a mic button above your keyboard, in every app. Your speech is turned into text on this phone and is never sent anywhere.',
-                    style: t.bodyLarge!.copyWith(color: c.onSurfaceVariant),
-                  ),
-                  const SizedBox(height: 32),
-                  SetupSteps(device),
-                  const SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const ShowcaseScreen())),
-                      icon: const Icon(Icons.auto_awesome_outlined, size: 18),
-                      label: const Text('See what Keyless can do'),
+      body: GlassBackdrop(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(gutter, 24, gutter, 16),
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: c.onSurface.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (final h in [11.0, 5.5, 8.5, 5.5, 11.0])
+                                Container(
+                                  width: 2,
+                                  height: h,
+                                  margin: const EdgeInsets.symmetric(horizontal: 1),
+                                  decoration: BoxDecoration(color: c.onSurface, borderRadius: BorderRadius.circular(2)),
+                                ),
+                              const SizedBox(width: 7),
+                              Text('Wispr Flow', style: t.titleSmall),
+                            ],
+                          ),
+                        ),
+                        const Spacer(),
+                        TextButton.icon(
+                          onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const ShowcaseScreen())),
+                          icon: const Icon(Icons.auto_awesome_outlined, size: 17),
+                          label: const Text('Tour'),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(gutter, 8, gutter, 16),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: s.microphone && s.accessibility ? () => device.set('setupDone', true) : null,
-                  child: const Text('Start using Keyless'),
+                    const SizedBox(height: 18),
+                    Text(
+                      'Speak instead\nof typing.',
+                      style: TextStyle(fontFamily: 'serif', fontSize: 36, height: 1.08, color: c.onSurface, letterSpacing: -0.6),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'A frosted mic button above your keyboard in every app. Speech stays private on your phone.',
+                      style: t.bodyMedium!.copyWith(color: c.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 22),
+                    SetupSteps(device),
+                  ],
                 ),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(gutter, 8, gutter, 16),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28))),
+                    onPressed: s.microphone && s.accessibility ? () => device.set('setupDone', true) : null,
+                    child: const Text('Start using Wispr Flow'),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -77,7 +107,7 @@ class SetupSteps extends StatelessWidget {
           _Step(
             icon: Icons.mic_none_rounded,
             title: 'Microphone',
-            body: 'Used only between your tap on the button and your tap on done.',
+            body: 'Only active while you are recording.',
             done: s.microphone,
             action: 'Allow',
             onTap: device.askMicrophone,
@@ -87,18 +117,18 @@ class SetupSteps extends StatelessWidget {
             icon: Icons.keyboard_alt_outlined,
             title: 'Accessibility',
             body: stuck
-                ? 'It is switched on, but Android has stopped it. Switch Keyless off and on again.'
-                : 'Lets Keyless notice your keyboard opening, show its button, and type for you. It does not read your screen and stays away from passwords.',
+                ? 'It is switched on, but Android has stopped it. Switch Wispr Flow off and on again.'
+                : 'Shows the mic button above your keyboard and types for you.',
             done: s.accessibility && !stuck,
-            action: 'Open settings',
+            action: 'Enable',
             onTap: device.openAccessibility,
             extra: s.accessibility ? null : _Greyed(device),
           ),
         if (!onlyMissing)
           _Step(
             icon: Icons.battery_charging_full_rounded,
-            title: 'Keep it running (optional)',
-            body: 'Some phones stop apps to save battery. This asks yours to leave Keyless on.',
+            title: 'Background access',
+            body: 'Optional • Keeps Wispr Flow ready.',
             done: s.battery,
             action: 'Allow',
             onTap: device.askBattery,
@@ -122,32 +152,48 @@ class _Step extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final c = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 24, color: done ? c.onSurfaceVariant : c.onSurface),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: t.titleMedium),
-                const SizedBox(height: 4),
-                Text(body, style: t.bodyMedium!.copyWith(color: c.onSurfaceVariant)),
-                if (!done) ...[
-                  const SizedBox(height: 12),
-                  FilledButton(onPressed: onTap, child: Text(action)),
-                  ?extra,
-                ],
-              ],
-            ),
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: done ? const Color(0xFF34C759).withValues(alpha: 0.14) : c.onSurface.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, size: 21, color: done ? const Color(0xFF34C759) : c.onSurface),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: t.titleMedium),
+                    const SizedBox(height: 2),
+                    Text(body, style: t.bodySmall!.copyWith(color: c.onSurfaceVariant)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              if (done)
+                const Icon(Icons.check_circle_rounded, color: Color(0xFF34C759), size: 24, semanticLabel: 'Done')
+              else
+                FilledButton.tonal(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(76, 36),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  ),
+                  onPressed: onTap,
+                  child: Text(action),
+                ),
+            ],
           ),
-          if (done)
-            Padding(
-              padding: const EdgeInsets.only(left: 12),
-              child: Icon(Icons.check_circle_rounded, color: c.primary, semanticLabel: 'Done'),
-            ),
+          if (!done && extra != null) extra!,
         ],
       ),
     );
@@ -161,45 +207,53 @@ class _Greyed extends StatelessWidget {
   final Device device;
 
   @override
-  Widget build(BuildContext context) => TextButton(
-    style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12), alignment: Alignment.centerLeft),
-    onPressed: () => showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (context) {
-        final t = Theme.of(context).textTheme;
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(gutter, 0, gutter, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('If Android says "Restricted setting"', style: t.headlineSmall),
-                const SizedBox(height: 12),
-                Text(
-                  'Android does this to apps that were not installed from a store.\n\n'
-                  '1. Try to switch Keyless on once, so that Android shows its message.\n'
-                  '2. Open Keyless\'s app info with the button below.\n'
-                  '3. Tap the three dots at the top right, then "Allow restricted settings".\n'
-                  '4. Come back and switch Keyless on.',
-                  style: t.bodyLarge,
-                ),
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    device.openAppInfo();
-                  },
-                  child: const Text('Open app info'),
-                ),
-              ],
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(left: 52, top: 4),
+    child: InkWell(
+      onTap: () => showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        builder: (context) {
+          final t = Theme.of(context).textTheme;
+          return SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(gutter, 0, gutter, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('If Android says "Restricted setting"', style: t.headlineSmall),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Android does this to apps that were not installed from a store.\n\n'
+                    '1. Try to switch Wispr Flow on once, so that Android shows its message.\n'
+                    '2. Open Wispr Flow\'s app info with the button below.\n'
+                    '3. Tap the three dots at the top right, then "Allow restricted settings".\n'
+                    '4. Come back and switch Wispr Flow on.',
+                    style: t.bodyLarge,
+                  ),
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      device.openAppInfo();
+                    },
+                    child: const Text('Open app info'),
+                  ),
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Text(
+          "Can't switch it on? Allow restricted settings →",
+          style: Theme.of(context).textTheme.bodySmall!.copyWith(color: Theme.of(context).colorScheme.secondary),
+        ),
+      ),
     ),
-    child: Text('Can\'t switch it on?', style: TextStyle(color: Theme.of(context).colorScheme.secondary)),
   );
 }
