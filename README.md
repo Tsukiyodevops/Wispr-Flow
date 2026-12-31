@@ -2,6 +2,12 @@
 
 Speak instead of typing, in any Android app (`com.wispr.flowapp`). A frosted-glass mic button floats above your keyboard whenever one is open: tap it, talk, tap done, and polished text is typed where the cursor is. Everything runs offline on your phone with [TinyASR](https://github.com/dkaraush/tinyasr).
 
+## About
+
+**Wispr Flow** is an offline-first Android voice dictation keyboard overlay and AI Notetaker built with Flutter, Kotlin, and Rust (TinyASR + Silero VAD). It delivers fast, private speech-to-text in any app, smart repetition and self-correction cleanup, voice snippets, tone styles, a voice scratchpad, and multi-speaker meeting notes with summaries, action items, and Ask AI—wrapped in a frosted Glassmorphism UI.
+
+`#WisprFlow` `#VoiceDictation` `#SpeechToText` `#AINotetaker` `#OfflineAI` `#Android` `#Flutter` `#Rust` `#TinyASR` `#Glassmorphism`
+
 ![Tap the mic button, talk, and the text is in the message](docs/dictation.png)
 
 ## Features
