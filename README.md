@@ -182,6 +182,92 @@ cd native && cargo test --release                                      # Rust sp
 
 ---
 
+## Deep-Dive Code Walkthrough
+
+This section explains how each module in the repository works under the hood.
+
+### 1. Flutter UI & State Bridge (`lib/`)
+
+- **`lib/main.dart`**
+  - Initializes `Device()..start()`, registers open-source font/model licenses (`Instrument Sans`, `TinyASR`, `Silero VAD`), and observes `AppLifecycleState.resumed` so permissions changed in Android/iOS Settings are immediately reflected when returning to the app.
+  - Routes between `SetupScreen` (`setupDone: false`) and `HomeScreen` (`setupDone: true`).
+
+- **`lib/theme.dart`**
+  - Defines light and dark `ColorScheme`s (`InstrumentSans` variable font) plus two core Glassmorphism widgets:
+    - `GlassBackdrop`: Renders a multi-stop ambient gradient (soft lavender/mint/cream in light mode; obsidian/indigo/teal in dark mode).
+    - `GlassSurface`: Wraps children in `ClipRRect` + `BackdropFilter(ImageFilter.blur(sigmaX, sigmaY))` with translucent fill, luminous `1.1px` border, and soft elevation shadow.
+    - `Panel`: Uses `GlassSurface` as the shared card container across Setup, Settings, Dictionary, Snippets, Languages, and Notetaker.
+
+- **`lib/device.dart`**
+  - `Device` extends `ChangeNotifier` and bridges Flutter to Android/iOS over `MethodChannel('keyless')` and `EventChannel('keyless/events')`.
+  - Reactive event stream listens for `settings`, `history`, `packs`, `service`, `meetings`, and live meeting events (`meetingPreview`, `meetingLevel`, `meetingSegment`, `meetingStopped`).
+  - Data models: `Status`, `Prefs` (including `style`, `smartFormatting`, `snippets`, `notes`, `aiProvider`, `aiApiKey`, `aiModel`, `aiBaseUrl`), `Dictation`, `Pack`, `Language`, `Snippet`, `ScratchNote`, `Meeting`, `MeetingSegment`, and `ActionItem`.
+
+- **`lib/ai_client.dart`**
+  - Zero-dependency HTTP client (`dart:io` `HttpClient` + `dart:convert`) supporting 8 modes (`offline`, `gemini`, `openai`, `claude`, `groq`, `openrouter`, `mistral`, `custom`).
+  - Routes requests to:
+    - **Google Gemini:** `POST /v1beta/models/{model}:generateContent?key=...`
+    - **Anthropic Claude:** `POST /v1/messages` with `x-api-key` and `anthropic-version: 2023-06-01`
+    - **OpenAI / Groq / OpenRouter / Mistral / Custom:** `POST /chat/completions` with `Authorization: Bearer ...`
+
+- **`lib/screens/`**
+  - `setup.dart`: Frosted-glass onboarding with compact horizontal permission rows (`Microphone`, `Accessibility`, `Background access`) and a restricted-settings helper modal for sideloaded Android APKs.
+  - `home.dart`: 5-tab floating frosted-pill navigation bar (`Home`, `Dictionary`, `Snippets`, `Style`, `Scratchpad`), `Wispr Flow` header with quick-enable switch, slide-out `Drawer`, WPM/stats carousel, **Try it** box, and **Today** history.
+  - `words.dart`: `DictionaryTab` + `WordsScreen` for managing up to 64 custom names/terms (`device.set('words', ...)`).
+  - `snippets.dart`: `SnippetsTab` + `_AddSnippetSheet` for `trigger → expansion` voice shortcuts (`device.set('snippets', ...)`).
+  - `style.dart`: `StyleTab` for choosing **Formal**, **Casual**, **Very Casual**, or **Excited** output formatting (`device.set('style', ...)`).
+  - `scratchpad.dart`: `ScratchpadTab` + `_NoteEditorScreen` with live voice-to-note dictation via `startMeeting()` / `meetingEvents`.
+  - `notetaker.dart`:
+    - `NotetakerScreen`: Searchable meeting history + **Sample** 4-person meeting loader.
+    - `_LiveMeetingScreen`: Live audio-level meter, participant switcher chips (`You`, `Rahul`, `Aman`, `Priya`, `+ Speaker`), and pause-based turn capture.
+    - `MeetingDetailScreen`: 3-tab detail view (**Transcript** with tap-to-correct speaker modal, **Summary** with interactive action-item checkboxes + **AI Summarize**, and **Ask AI** powered by `AiClient` with automatic fallback to on-device `_MeetingAnalyzer`).
+  - `ai_settings.dart` & `settings.dart`: Provider picker, obscured API key input, model/base-URL overrides, and **Test & Save** verification.
+  - `showcase.dart`: 7-slide swipeable product tour (`PageView`).
+
+---
+
+### 2. Android Native & Accessibility Layer (`android/app/src/main/kotlin/dev/keyless/app/`)
+
+- **`KeylessApp.kt` & `MainActivity.kt`**
+  - `KeylessApp.onCreate()` initializes `Settings`, `History`, `Meetings`, `Packs`, and `Speech`.
+  - `MainActivity` exposes all `MethodChannel("keyless")` calls and forwards `Bus` events to `EventChannel("keyless/events")`.
+
+- **`bubble/KeylessService.kt`**
+  - Extends `AccessibilityService` (`flagDefault|flagRetrieveInteractiveWindows|flagInputMethodEditor`).
+  - `keyboardTop()` inspects `windows` for `TYPE_INPUT_METHOD` to position the floating mic button right above the active keyboard.
+  - `mayType()` + `Fields.takesProse()` ensure the button never appears over passwords, numbers, phone numbers, dates, or on a locked screen.
+  - `onStart()` → `Recorder` streams 16 kHz audio to `Speech.begin(t)` / `Speech.feed(t, ...)`; `onDone()` runs `Polish.clean(...)` followed by `Polish.applyStyleAndSnippets(...)`, saves to `History`, and passes text to `Inserter`.
+
+- **`bubble/Inserter.kt`**
+  - **Android 13+ (API 33+):** Uses `AccessibilityService.InputMethod.currentInputConnection` (`getSurroundingText` + `commitText`) on a background executor.
+  - **Android 11–12 fallback:** Uses `findFocus(FOCUS_INPUT)` with `ACTION_SET_TEXT` + `ACTION_SET_SELECTION`, or copies with `ClipDescription.EXTRA_IS_SENSITIVE` and triggers `ACTION_PASTE`.
+
+- **`speech/Speech.kt`, `speech/MeetingRecorder.kt` & `speech/Polish.kt`**
+  - `Speech.kt` pins a dedicated `keyless-speech` worker thread, loads `Silero VAD`, `tinylid` (after 4–8s of audio when multiple languages are active), and `TinyASR`.
+  - `MeetingRecorder.kt` captures in-app audio for meetings/notes and automatically flushes segments after ~1.8s of silence so speaker turns stay separated.
+  - `Polish.kt` handles filler removal (`um`, `uh`, `erm`), duplicate-word cleanup (`the the`), self-correction cleanup (`friday actually monday`), snippet trigger expansion, and tone formatting.
+
+- **`data/Settings.kt`, `data/History.kt`, `data/Meetings.kt` & `data/Bus.kt`**
+  - `Settings` stores preferences, snippets, notes, and AI API credentials in `SharedPreferences`.
+  - `History` and `Meetings` persist JSON arrays in `filesDir`, broadcasting updates over `Bus`.
+
+---
+
+### 3. iOS Swift Runner (`ios/Runner/`)
+
+- **`AppDelegate.swift`**
+  - Implements the same `keyless` MethodChannel and `keyless/events` EventChannel contract for iPhone.
+  - Uses `AVAudioEngine` + `SFSpeechAudioBufferRecognitionRequest` + `SFSpeechRecognizer` for live partial transcription and audio-level metering in Scratchpad and AI Notetaker, and `UserDefaults` for settings, history, snippets, notes, and meetings.
+
+---
+
+### 4. Rust Native Engine (`native/engine/`)
+
+- Compiled to `libkeyless_engine.so` (`aarch64-linux-android` with 16 KB page alignment `-Wl,-z,max-page-size=16384` for Android 15+ compatibility).
+- Wraps `TinyASR` + `Silero VAD` + `tinylid` behind JNI entry points called from `Native.kt`.
+
+---
+
 ## Licence
 
 Released under the [MIT licence](LICENSE). Includes TinyASR and its models (Apache-2.0), Silero VAD (MIT), and Instrument Sans (SIL OFL 1.1).
