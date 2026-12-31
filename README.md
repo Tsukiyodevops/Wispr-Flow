@@ -3,43 +3,125 @@
 [![India No 1](https://img.shields.io/badge/India%20%231-Made%20in%20India%20%F0%9F%87%AE%F0%9F%87%B3-FF9933?style=for-the-badge)](https://github.com/Murlikumar99/Wispr-Flow)
 [![Download APK](https://img.shields.io/badge/Download-Release%20APK-138808?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Murlikumar99/Wispr-Flow/releases/latest)
 [![Android](https://img.shields.io/badge/Android-11%2B%20(API%2030%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Murlikumar99/Wispr-Flow/releases)
+[![iOS](https://img.shields.io/badge/iPhone%20%2F%20iOS-Swift%20Runner-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Murlikumar99/Wispr-Flow/releases)
 [![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.14-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
 [![Kotlin](https://img.shields.io/badge/Kotlin-Android%20Service-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Rust](https://img.shields.io/badge/Rust-TinyASR%20JNI-000000?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org)
-[![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-APK%20CI-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/Murlikumar99/Wispr-Flow/actions)
+[![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-APK%20%26%20IPA%20CI-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/Murlikumar99/Wispr-Flow/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-Speak instead of typing, in any Android app (`com.wispr.flowapp`). A frosted-glass mic button floats above your keyboard whenever one is open: tap it, talk, tap done, and polished text is typed where the cursor is. Everything runs offline on your phone with [TinyASR](https://github.com/dkaraush/tinyasr).
+Speak instead of typing, in any Android or iOS app (`com.wispr.flowapp`). A frosted-glass mic button floats above your keyboard whenever one is open: tap it, talk naturally, tap done, and polished text is typed right where your cursor is. Core speech recognition runs **100% offline** on your phone with [TinyASR](https://github.com/dkaraush/tinyasr) and **Silero VAD**, with optional **Bring-Your-Own-Key (BYOK)** cloud AI support for **Claude, ChatGPT, Gemini, Groq, OpenRouter, Mistral, and Custom OpenAI-compatible APIs**.
+
+---
 
 ## About
 
-**Wispr Flow** is an offline-first Android voice dictation keyboard overlay and AI Notetaker built with Flutter, Kotlin, and Rust (TinyASR + Silero VAD). It delivers fast, private speech-to-text in any app, smart repetition and self-correction cleanup, voice snippets, tone styles, a voice scratchpad, and multi-speaker meeting notes with summaries, action items, and Ask AI—wrapped in a frosted Glassmorphism UI.
+**Wispr Flow** is a privacy-first, offline-capable voice dictation keyboard overlay, voice scratchpad, and multi-speaker **AI Notetaker** built with **Flutter**, **Kotlin**, **Swift**, and **Rust**. Designed with a frosted **Glassmorphism** UI and a 5-tab floating pill navigation bar (`Home`, `Dictionary`, `Snippets`, `Style`, `Scratchpad`), it lets you speak 4× faster than typing across WhatsApp, Gmail, Slack, ChatGPT, Notes, and every other app—while keeping your voice data on your device.
 
-`#WisprFlow` `#VoiceDictation` `#SpeechToText` `#AINotetaker` `#OfflineAI` `#Android` `#Flutter` `#Rust` `#TinyASR` `#Glassmorphism`
+`#WisprFlow` `#VoiceDictation` `#SpeechToText` `#AINotetaker` `#OfflineAI` `#Android` `#iOS` `#Flutter` `#Rust` `#TinyASR` `#Glassmorphism`
 
 ![Tap the mic button, talk, and the text is in the message](docs/dictation.png)
 
-## Features
+---
 
-- **Private & Offline.** Your voice never leaves the phone. The internet is used only to download language packs.
-- **Works in Every App.** Tap or hold the floating mic button above your keyboard, or drag it wherever you like.
-- **75+ Languages.** English is built in; other packs are ~30 MB each with automatic language detection.
-- **Smart Formatting.** Removes filler words (`um`, `uh`), repeated words, and mid-sentence self-corrections.
-- **Personal Dictionary.** Add names, jargon, and custom terms so Wispr Flow recognises them reliably.
-- **Snippets (Voice Shortcuts).** Speak a short trigger phrase to insert full pre-formatted text, links, or prompts.
-- **Tone / Styles.** Switch between **Formal**, **Casual**, **Very Casual**, and **Excited** output styles.
-- **Scratchpad & AI Notetaker.** Capture quick voice notes or record multi-speaker meetings with speaker labeling/correction, automatic summaries, action items, and **Ask AI** Q&A.
-- **Glassmorphism UI.** Frosted blur surfaces and a 5-tab floating pill navigation bar (`Home`, `Dictionary`, `Snippets`, `Style`, `Scratchpad`).
+## How It Works & OS Support
+
+![Wispr Flow — How It Works & OS Support](docs/how-it-works-os.png)
+
+### End-to-End Architecture Pipeline
+
+1. **Voice Input (`KeylessService` on Android / `AVAudioEngine` on iOS)**
+   - On **Android**, a single lightweight `AccessibilityService` (`KeylessService.kt`) watches for the on-screen keyboard window (`TYPE_INPUT_METHOD`), draws the floating frosted-glass mic button above it (requiring no separate "Display over other apps" permission), and hides automatically on password fields, number/date fields, and the lock screen.
+   - On **iPhone / iOS**, `AppDelegate.swift` uses `AVAudioEngine` + `SFSpeechRecognizer` to stream live microphone audio and partial speech recognition directly into the Scratchpad and AI Notetaker.
+
+2. **On-Device AI Engine (`native/engine` in Rust)**
+   - Audio is streamed at 16 kHz into a dedicated native worker thread (`Speech.kt` → `Native.kt` → Rust JNI).
+   - **Silero VAD** segments natural speech pauses in real time, **tinylid** identifies the spoken language automatically when multiple languages are enabled, and **TinyASR** transcribes sentence-by-sentence while you speak so finalization is near-instant.
+   - The English pack is bundled directly inside the app; **75+ additional languages** (~30 MB each) can be downloaded on demand from a pinned Hugging Face revision verified against `packs.json`.
+
+3. **Smart Polish, Snippets, Tone Styles & Optional Cloud AI (`Polish.kt` + `AiClient`)**
+   - **Filler & Repetition Cleanup:** Automatically strips English fillers (`um`, `uh`, `erm`), repeated words (`the the`, `by by`), and common mid-sentence self-corrections (`friday actually monday`).
+   - **Snippets Expansion:** Matches your saved voice shortcut triggers (e.g., `my email address` or `organize thoughts prompt`) and expands them into full formatted text blocks.
+   - **Tone / Styles:** Formats your output according to your chosen style (**Formal**, **Casual**, **Very Casual**, or **Excited**).
+   - **Bring-Your-Own-Key (BYOK) AI:** Optionally add your own API key in **Settings → AI & API Keys** for **Google Gemini**, **ChatGPT (OpenAI)**, **Claude (Anthropic)**, **Groq**, **OpenRouter**, **Mistral AI**, or any **Custom OpenAI-compatible** endpoint to power **Ask AI** and **AI Summarize** in the Notetaker.
+
+4. **Universal App Insertion & Multi-Speaker Notetaker**
+   - On **Android 13+**, `Inserter.kt` types directly through `AccessibilityService.InputMethod` (`commitText`), reading only the characters immediately around the cursor to get spacing and capitalization right.
+   - On **Android 11–12** or fields without an input connection, it falls back to `ACTION_SET_TEXT` / clipboard paste.
+   - Inside the app, **AI Notetaker** (`notetaker.dart`) records multi-speaker meetings, separates your speech from other participants, supports tap-to-correct speaker names, extracts action items, and answers questions via **Ask AI**.
+
+---
+
+## OS Support Matrix
+
+| Platform | Minimum Version | Architecture | Artifact | Key Capabilities |
+| :--- | :--- | :--- | :--- | :--- |
+| **Android** | Android 11+ (API 30+) | `arm64-v8a` | `wispr-flow-arm64-release.apk` | Floating keyboard mic overlay in every app, offline TinyASR + Silero VAD (75+ languages), AI Notetaker, Scratchpad, Snippets, Dictionary, Tone Styles, BYOK AI |
+| **iPhone / iOS** | iOS 13+ | `arm64` | `wispr-flow-ios-unsigned.ipa` | Native Swift Runner (`AppDelegate.swift`), `AVAudioEngine` + `SFSpeechRecognizer`, full 5-tab Glassmorphism UI, Scratchpad, Snippets, Dictionary, Tone Styles, AI Notetaker, BYOK AI |
+
+> **Note on iOS IPA:** The CI workflow builds an unsigned `.ipa` (`flutter build ios --release --no-codesign`) because Apple requires a personal or organization Apple Developer certificate to sign apps for physical iPhones. You can sign and install `wispr-flow-ios-unsigned.ipa` using Xcode, AltStore, or Sideloadly.
+
+---
+
+## Complete Feature Breakdown
+
+- **5-Tab Glassmorphism UI (`Home`, `Dictionary`, `Snippets`, `Style`, `Scratchpad`):** Frosted `BackdropFilter` blur surfaces, ambient gradients, and a floating pill bottom navigation bar.
+- **Home & Live WPM Stats:** Quick-enable toggle, WPM & dictation counter carousel, interactive **Try it** box, and searchable **Today** history with one-tap copy.
+- **Personal Dictionary:** Add custom names, company jargon, and technical terms so the speech recognizer prioritizes them.
+- **Voice Snippets:** Create `trigger → expansion` shortcuts for emails, links, prompts, and boilerplate text.
+- **Tone / Styles:** Choose **Formal**, **Casual**, **Very Casual**, or **Excited** formatting with live message previews.
+- **Voice Scratchpad:** Capture quick voice notes with an editable title and live transcription editor.
+- **Multi-Speaker AI Notetaker:**
+  - Live meeting transcription with participant chips (`You`, `Rahul`, `Aman`, `Priya`, or `+ Speaker`).
+  - Tap any speaker badge in the transcript to reassign or correct the speaker.
+  - Automatic meeting summary & interactive action-item checklist.
+  - **Ask AI** Q&A tab (runs on-device offline by default, or uses your chosen cloud AI provider).
+- **7-Slide Visual Tour:** Interactive showcase (`ShowcaseScreen`) demonstrating real-world workflows across ChatGPT, WhatsApp, Notes, Gmail, Languages, and AI formatting.
+
+---
 
 ## Tech Stack
 
 | Layer | Technology | Role |
 | :--- | :--- | :--- |
-| **UI & App** | ![Flutter](https://img.shields.io/badge/-Flutter-02569B?style=flat-square&logo=flutter&logoColor=white) ![Dart](https://img.shields.io/badge/-Dart-0175C2?style=flat-square&logo=dart&logoColor=white) | 5-tab Glassmorphism UI (`Home`, `Dictionary`, `Snippets`, `Style`, `Scratchpad`), `AI Notetaker`, and `Showcase` |
-| **Android Services** | ![Kotlin](https://img.shields.io/badge/-Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white) ![Android](https://img.shields.io/badge/-Android%20SDK-3DDC84?style=flat-square&logo=android&logoColor=white) | Accessibility floating mic overlay (`KeylessService`), `MeetingRecorder`, `Polish`, and local JSON storage |
+| **UI & App** | ![Flutter](https://img.shields.io/badge/-Flutter-02569B?style=flat-square&logo=flutter&logoColor=white) ![Dart](https://img.shields.io/badge/-Dart-0175C2?style=flat-square&logo=dart&logoColor=white) | 5-tab Glassmorphism UI (`Home`, `Dictionary`, `Snippets`, `Style`, `Scratchpad`), `AI Notetaker`, `AiClient`, and `Showcase` |
+| **Android Services** | ![Kotlin](https://img.shields.io/badge/-Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white) ![Android](https://img.shields.io/badge/-Android%20SDK-3DDC84?style=flat-square&logo=android&logoColor=white) | Accessibility floating mic overlay (`KeylessService`), `Inserter`, `MeetingRecorder`, `Polish`, and local JSON storage |
+| **iOS Runner** | ![Swift](https://img.shields.io/badge/-Swift-F05138?style=flat-square&logo=swift&logoColor=white) ![iOS](https://img.shields.io/badge/-iOS%20SDK-000000?style=flat-square&logo=apple&logoColor=white) | `AppDelegate.swift` bridging `AVAudioEngine`, `SFSpeechRecognizer`, and `UserDefaults` |
 | **Speech Engine** | ![Rust](https://img.shields.io/badge/-Rust-000000?style=flat-square&logo=rust&logoColor=white) | Offline ASR (`TinyASR`), voice activity detection (`Silero VAD`), and language ID (`tinylid`) via JNI |
-| **Build & CI/CD** | ![Gradle](https://img.shields.io/badge/-Gradle-02303A?style=flat-square&logo=gradle&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/-GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white) | Automated signed ARM64 release APK builds & GitHub Releases |
+| **Build & CI/CD** | ![Gradle](https://img.shields.io/badge/-Gradle-02303A?style=flat-square&logo=gradle&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/-GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white) | Automated signed ARM64 Android APK & unsigned iOS IPA builds on GitHub Releases |
+
+---
+
+## Project Structure
+
+```text
+Wispr-Flow/
+├── lib/
+│   ├── main.dart                  # App entry point & theme wiring
+│   ├── theme.dart                 # GlassBackdrop, GlassSurface, Panel & light/dark themes
+│   ├── device.dart                # MethodChannel/EventChannel state bridge (Prefs, Meetings, Snippets, Notes)
+│   ├── ai_client.dart             # Multi-provider BYOK AI client (Gemini, ChatGPT, Claude, Groq, OpenRouter, Mistral, Custom)
+│   └── screens/
+│       ├── setup.dart             # Glassmorphic permission onboarding
+│       ├── home.dart              # 5-tab floating pill shell, WPM carousel, drawer & Today history
+│       ├── words.dart             # Personal Dictionary tab & management
+│       ├── snippets.dart          # Voice Snippets tab & Add Snippet modal
+│       ├── style.dart             # Tone / Style selector (Formal, Casual, Very Casual, Excited)
+│       ├── scratchpad.dart        # Quick voice notes & live note editor
+│       ├── notetaker.dart         # Multi-speaker AI Notetaker (Transcript, Summary, Action Items, Ask AI)
+│       ├── ai_settings.dart       # AI Provider & API Key configuration screen
+│       ├── languages.dart         # 75+ offline language pack downloader
+│       ├── settings.dart          # Speech, AI, Mic button & Privacy settings
+│       └── showcase.dart          # 7-slide visual tour
+├── android/                       # Kotlin AccessibilityService, AudioRecorder, Polish, Meetings & Gradle config
+├── ios/                           # Swift Runner (AppDelegate.swift, Info.plist, AppIcon.appiconset)
+├── native/                        # Rust TinyASR + Silero VAD JNI engine
+├── docs/                          # Architecture diagram & UI screenshots
+└── .github/workflows/release.yml  # Automated Android APK & iOS IPA release pipeline
+```
+
+---
 
 ## Design Screens
 
@@ -51,33 +133,55 @@ Speak instead of typing, in any Android app (`com.wispr.flowapp`). A frosted-gla
 | :---: | :---: | :---: | :---: |
 | ![Style](docs/screens/style.png) | ![Scratchpad](docs/screens/scratchpad.png) | ![Note Editor](docs/screens/note_editor.png) | ![Settings](docs/screens/settings.png) |
 
+---
+
 ## Install
 
-For Android 11 or newer, on a 64-bit phone:
-
+### Android (11+ / 64-bit ARM64)
 1. Download `wispr-flow-arm64-release.apk` from the [latest release](https://github.com/Murlikumar99/Wispr-Flow/releases/latest) and install it.
-2. Open **Wispr Flow**, allow the microphone, and switch **Wispr Flow** on under Accessibility.
-3. Open any app, tap a text box, then tap the mic button.
+2. Open **Wispr Flow**, tap **Allow** on **Microphone**, and **Enable** **Wispr Flow** under Android Accessibility settings.
+3. Open any app, tap any text field, and tap the floating mic button above your keyboard.
 
-If Android says "Restricted setting" at step 2, open **Wispr Flow** app info, tap the three dots, choose **Allow restricted settings**, and try again.
+> **Restricted setting on Android 13+:** If Accessibility is greyed out after sideloading, tap **"Can't switch it on? Allow restricted settings →"** in Setup, tap the three-dot menu (⋮) in App Info, choose **Allow restricted settings**, then enable Accessibility.
 
-## Build
+### iPhone / iOS
+1. Download `wispr-flow-ios-unsigned.ipa` from the [latest release](https://github.com/Murlikumar99/Wispr-Flow/releases/latest).
+2. Sign and install it with Xcode, AltStore, or Sideloadly, then grant Microphone & Speech Recognition permissions when prompted.
 
-Only Docker is needed locally, or use the [GitHub Actions release workflow](.github/workflows/release.yml):
+---
 
+## Build from Source
+
+### Using Docker (Local Android APK)
 ```bash
-tool/build                          # dist/keyless.apk, for phones
+tool/build                          # Outputs dist/keyless.apk (arm64-v8a)
+tool/build --x86                    # Includes x86_64 for emulators
 adb install -r dist/keyless.apk
 ```
+
+### Automated Cloud Builds (GitHub Actions)
+Every `v*` tag push runs [.github/workflows/release.yml](.github/workflows/release.yml), building both `wispr-flow-arm64-release.apk` (on `ubuntu-latest`) and `wispr-flow-ios-unsigned.ipa` (on `macos-latest`) and publishing them to GitHub Releases.
+
+---
 
 ## Tests
 
 ```bash
-tool/dev flutter test                                                  # screens
-tool/dev bash -c 'cd android && ./gradlew :app:testDebugUnitTest'    # text clean-up
-cd native && cargo test --release                                      # engine
+tool/dev flutter test                                                  # Flutter widget & flow tests
+tool/dev bash -c 'cd android && ./gradlew :app:testDebugUnitTest'    # Kotlin Polish & text clean-up tests
+cd native && cargo test --release                                      # Rust speech engine tests
 ```
+
+---
+
+## Privacy & Security
+
+- **Offline Speech by Default:** Your audio and transcripts stay on your device (`allowBackup="false"`, `usesCleartextTraffic="false"`).
+- **Minimal Permissions:** Only `RECORD_AUDIO`, `VIBRATE`, and `INTERNET` (solely for optional language-pack downloads or your own BYOK AI API calls).
+- **Password & Sensitive Field Protection:** The Accessibility overlay automatically hides on password, numeric, phone, date, and lock-screen fields.
+
+---
 
 ## Licence
 
-Under the [MIT licence](LICENSE). Includes TinyASR and its models (Apache-2.0), Silero VAD (MIT), and Instrument Sans (SIL OFL 1.1).
+Released under the [MIT licence](LICENSE). Includes TinyASR and its models (Apache-2.0), Silero VAD (MIT), and Instrument Sans (SIL OFL 1.1).
