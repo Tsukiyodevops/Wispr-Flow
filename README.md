@@ -1,5 +1,13 @@
 # Wispr Flow
 
+[![Android](https://img.shields.io/badge/Android-11%2B%20(API%2030%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Murlikumar99/Wispr-Flow/releases)
+[![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
+[![Dart](https://img.shields.io/badge/Dart-3.14-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Android%20Service-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Rust](https://img.shields.io/badge/Rust-TinyASR%20JNI-000000?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org)
+[![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-APK%20CI-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/Murlikumar99/Wispr-Flow/actions)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
+
 Speak instead of typing, in any Android app (`com.wispr.flowapp`). A frosted-glass mic button floats above your keyboard whenever one is open: tap it, talk, tap done, and polished text is typed where the cursor is. Everything runs offline on your phone with [TinyASR](https://github.com/dkaraush/tinyasr).
 
 ## About
@@ -21,6 +29,15 @@ Speak instead of typing, in any Android app (`com.wispr.flowapp`). A frosted-gla
 - **Tone / Styles.** Switch between **Formal**, **Casual**, **Very Casual**, and **Excited** output styles.
 - **Scratchpad & AI Notetaker.** Capture quick voice notes or record multi-speaker meetings with speaker labeling/correction, automatic summaries, action items, and **Ask AI** Q&A.
 - **Glassmorphism UI.** Frosted blur surfaces and a 5-tab floating pill navigation bar (`Home`, `Dictionary`, `Snippets`, `Style`, `Scratchpad`).
+
+## Tech Stack
+
+| Layer | Technology | Role |
+| :--- | :--- | :--- |
+| **UI & App** | ![Flutter](https://img.shields.io/badge/-Flutter-02569B?style=flat-square&logo=flutter&logoColor=white) ![Dart](https://img.shields.io/badge/-Dart-0175C2?style=flat-square&logo=dart&logoColor=white) | 5-tab Glassmorphism UI (`Home`, `Dictionary`, `Snippets`, `Style`, `Scratchpad`), `AI Notetaker`, and `Showcase` |
+| **Android Services** | ![Kotlin](https://img.shields.io/badge/-Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white) ![Android](https://img.shields.io/badge/-Android%20SDK-3DDC84?style=flat-square&logo=android&logoColor=white) | Accessibility floating mic overlay (`KeylessService`), `MeetingRecorder`, `Polish`, and local JSON storage |
+| **Speech Engine** | ![Rust](https://img.shields.io/badge/-Rust-000000?style=flat-square&logo=rust&logoColor=white) | Offline ASR (`TinyASR`), voice activity detection (`Silero VAD`), and language ID (`tinylid`) via JNI |
+| **Build & CI/CD** | ![Gradle](https://img.shields.io/badge/-Gradle-02303A?style=flat-square&logo=gradle&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/-GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white) | Automated signed ARM64 release APK builds & GitHub Releases |
 
 ## Design Screens
 
