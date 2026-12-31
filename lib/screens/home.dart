@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../device.dart';
 import '../theme.dart';
+import 'notetaker.dart';
 import 'settings.dart';
 import 'setup.dart';
 import 'showcase.dart';
@@ -22,6 +23,11 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Keyless'),
         actions: [
+          IconButton(
+            tooltip: 'AI Notetaker',
+            icon: const Icon(Icons.groups_rounded),
+            onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => NotetakerScreen(device))),
+          ),
           IconButton(
             tooltip: 'How it works',
             icon: const Icon(Icons.auto_awesome_outlined),
@@ -65,6 +71,22 @@ class HomeScreen extends StatelessWidget {
                     ),
                   const Heading('Try it'),
                   const _TryIt(),
+                  const Heading('Meetings'),
+                  Panel(
+                    children: [
+                      ListTile(
+                        contentPadding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
+                        leading: const Icon(Icons.groups_rounded),
+                        title: Text('AI Notetaker', style: t.titleMedium),
+                        subtitle: Text(
+                          'Multi-speaker transcript, summary, action items & Ask AI',
+                          style: t.bodyMedium!.copyWith(color: c.onSurfaceVariant),
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => NotetakerScreen(device))),
+                      ),
+                    ],
+                  ),
                   Heading(
                     'Recent',
                     trailing: h.isEmpty ? null : TextButton(onPressed: () => _clear(context), child: const Text('Clear')),

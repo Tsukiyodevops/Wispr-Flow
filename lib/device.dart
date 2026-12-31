@@ -74,6 +74,92 @@ class Pack {
   final List<Language> languages;
 }
 
+class MeetingSegment {
+  MeetingSegment({required this.speaker, required this.text, required this.timestampSec, this.isSelf = false});
+
+  factory MeetingSegment.fromMap(Map<Object?, Object?> m) => MeetingSegment(
+    speaker: (m['speaker'] as String?) ?? 'Speaker',
+    text: (m['text'] as String?) ?? '',
+    timestampSec: (m['timestampSec'] as num?)?.toInt() ?? 0,
+    isSelf: (m['isSelf'] as bool?) ?? false,
+  );
+
+  final String speaker;
+  final String text;
+  final int timestampSec;
+  final bool isSelf;
+
+  MeetingSegment copyWith({String? speaker, String? text, bool? isSelf}) => MeetingSegment(
+    speaker: speaker ?? this.speaker,
+    text: text ?? this.text,
+    timestampSec: timestampSec,
+    isSelf: isSelf ?? this.isSelf,
+  );
+
+  Map<String, Object?> toMap() => {'speaker': speaker, 'text': text, 'timestampSec': timestampSec, 'isSelf': isSelf};
+}
+
+class ActionItem {
+  ActionItem({required this.text, this.owner = '', this.done = false});
+
+  factory ActionItem.fromMap(Map<Object?, Object?> m) => ActionItem(
+    text: (m['text'] as String?) ?? '',
+    owner: (m['owner'] as String?) ?? '',
+    done: (m['done'] as bool?) ?? false,
+  );
+
+  final String text;
+  final String owner;
+  final bool done;
+
+  ActionItem copyWith({String? text, String? owner, bool? done}) =>
+      ActionItem(text: text ?? this.text, owner: owner ?? this.owner, done: done ?? this.done);
+
+  Map<String, Object?> toMap() => {'text': text, 'owner': owner, 'done': done};
+}
+
+class Meeting {
+  Meeting({
+    required this.id,
+    required this.title,
+    required this.durationSec,
+    required this.speakers,
+    required this.segments,
+    required this.summary,
+    required this.actionItems,
+  });
+
+  factory Meeting.fromMap(Map<Object?, Object?> m) => Meeting(
+    id: (m['id'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch,
+    title: (m['title'] as String?) ?? 'Untitled meeting',
+    durationSec: (m['durationSec'] as num?)?.toInt() ?? 0,
+    speakers: ((m['speakers'] as List?) ?? const []).cast<String>(),
+    segments: [for (final s in ((m['segments'] as List?) ?? const [])) MeetingSegment.fromMap(s as Map<Object?, Object?>)],
+    summary: (m['summary'] as String?) ?? '',
+    actionItems: [for (final a in ((m['actionItems'] as List?) ?? const [])) ActionItem.fromMap(a as Map<Object?, Object?>)],
+  );
+
+  final int id;
+  final String title;
+  final int durationSec;
+  final List<String> speakers;
+  final List<MeetingSegment> segments;
+  final String summary;
+  final List<ActionItem> actionItems;
+
+  DateTime get at => DateTime.fromMillisecondsSinceEpoch(id);
+
+  Map<String, Object?> toMap() => {
+    'id': id,
+    'title': title,
+    'durationSec': durationSec,
+    'speakers': speakers,
+    'segments': [for (final s in segments) s.toMap()],
+    'summary': summary,
+    'actionItems': [for (final a in actionItems) a.toMap()],
+  };
+}
+
 /// The Android side: the bubble, the speech engine and what they remember. Everything the screens show comes from
 /// here, and changes there show up here by themselves.
 class Device extends ChangeNotifier {
@@ -84,10 +170,14 @@ class Device extends ChangeNotifier {
   Prefs? prefs;
   List<Dictation> history = const [];
   List<Pack> packs = const [];
+  List<Meeting> meetings = const [];
 
   /// Things to tell the person once, such as a failed download.
   final _messages = StreamController<String>.broadcast();
   Stream<String> get messages => _messages.stream;
+
+  final _meetingEvents = StreamController<Map<String, Object?>>.broadcast();
+  Stream<Map<String, Object?>> get meetingEvents => _meetingEvents.stream;
 
   StreamSubscription<dynamic>? _sub;
 
@@ -104,15 +194,20 @@ class Device extends ChangeNotifier {
           if (m['value'] case final String error) _messages.add(error);
         case 'service':
           refresh();
+        case 'meetings':
+          _loadMeetings();
+        case 'meetingPreview' || 'meetingLevel' || 'meetingSegment' || 'meetingStopped':
+          _meetingEvents.add({'what': m['what']! as String, 'value': m['value']});
       }
     });
-    await Future.wait([refresh(), _loadPrefs(), _loadHistory(), _loadPacks()]);
+    await Future.wait([refresh(), _loadPrefs(), _loadHistory(), _loadPacks(), _loadMeetings()]);
   }
 
   @override
   void dispose() {
     _sub?.cancel();
     _messages.close();
+    _meetingEvents.close();
     super.dispose();
   }
 
@@ -137,6 +232,18 @@ class Device extends ChangeNotifier {
     packs = [for (final m in (await _calls.invokeListMethod<Object?>('packs'))!) Pack(m! as Map<Object?, Object?>)];
     notifyListeners();
   }
+
+  Future<void> _loadMeetings() async {
+    final raw = await _calls.invokeListMethod<Object?>('meetings');
+    meetings = [for (final m in (raw ?? const [])) Meeting.fromMap(m! as Map<Object?, Object?>)];
+    notifyListeners();
+  }
+
+  Future<void> saveMeeting(Meeting m) => _calls.invokeMethod('saveMeeting', m.toMap());
+  Future<void> deleteMeeting(int id) => _calls.invokeMethod('deleteMeeting', id);
+  Future<bool> startMeeting() async => (await _calls.invokeMethod<bool>('startMeeting')) ?? false;
+  Future<void> flushMeetingSegment() => _calls.invokeMethod('flushMeetingSegment');
+  Future<void> stopMeeting() => _calls.invokeMethod('stopMeeting');
 
   Future<void> set(String key, Object value) => _calls.invokeMethod('set', {'key': key, 'value': value});
   Future<void> removeHistory(int id) => _calls.invokeMethod('removeHistory', id);

@@ -15,7 +15,9 @@ import android.provider.Settings.Secure
 import dev.keyless.app.bubble.KeylessService
 import dev.keyless.app.data.Bus
 import dev.keyless.app.data.History
+import dev.keyless.app.data.Meetings
 import dev.keyless.app.data.Settings
+import dev.keyless.app.speech.MeetingRecorder
 import dev.keyless.app.speech.Packs
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -77,6 +79,16 @@ class MainActivity : FlutterActivity() {
             "openAccessibility" -> { openAccessibility(); result.success(null) }
             "openAppInfo" -> { startActivity(Intent(ACTION_APPLICATION_DETAILS_SETTINGS, me())); result.success(null) }
             "askBattery" -> { askBattery(); result.success(null) }
+            "meetings" -> result.success(Meetings.all())
+            "saveMeeting" -> {
+                @Suppress("UNCHECKED_CAST")
+                Meetings.save(call.arguments as Map<String, Any?>)
+                result.success(null)
+            }
+            "deleteMeeting" -> { Meetings.delete((call.arguments as Number).toLong()); result.success(null) }
+            "startMeeting" -> result.success(MeetingRecorder.startWithContext(this))
+            "flushMeetingSegment" -> { MeetingRecorder.flushSegment(restart = true); result.success(null) }
+            "stopMeeting" -> { MeetingRecorder.stop(); result.success(null) }
             else -> result.notImplemented()
         }
     }
