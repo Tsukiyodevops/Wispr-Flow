@@ -22,9 +22,9 @@ object Speech {
      * Audio heard before the language is picked. Of 200 English and Hindi recordings, 4 s told all apart and 3 s all
      * but 5. An unsure pick waits for more, up to the second length.
      */
-    private const val DETECT_AFTER = 4 * RATE
-    private const val DETECT_BY = 8 * RATE
-    private const val SURE = .8f
+    private const val DETECT_AFTER = 2 * RATE
+    private const val DETECT_BY = 5 * RATE
+    private const val SURE = .65f
 
     /** The model takes ~120 MB; it goes once nobody has dictated for this long. */
     private const val IDLE_MS = 5 * 60_000L
@@ -164,14 +164,23 @@ object Speech {
 
     /** Picks the language of the audio held so far and catches up on it. */
     private fun decide(t: Take, last: Boolean) {
+        if (detector == 0L) {
+            detector = Native.loadDetector(Packs.asset("tinylid.bin").path, Packs.asset("silero_vad.onnx").path, threads)
+        }
         val p = FloatArray(1)
-        val lang = Native.detect(detector, t.held, t.held.size, t.candidates.toTypedArray(), p)
+        var lang = Native.detect(detector, t.held, t.held.size, t.candidates.toTypedArray(), p)
         if (!last && (lang == null || (p[0] < SURE && t.held.size < DETECT_BY))) {
             t.heldNext = t.held.size + RATE
             return
         }
-        if (lang == null) return // nobody spoke
-        Log.i(TAG, "detected $lang (${p[0]})")
+        if (lang == null) {
+            if (!last || t.held.isEmpty()) return
+            // Short or quiet multi-language utterances can miss LID; fall back to the primary chosen language.
+            lang = t.candidates.first()
+            Log.i(TAG, "language detect returned null; falling back to $lang")
+        } else {
+            Log.i(TAG, "detected $lang (${p[0]})")
+        }
         open(t, lang)
         val pcm = t.held
         t.held = FloatArray(0)
