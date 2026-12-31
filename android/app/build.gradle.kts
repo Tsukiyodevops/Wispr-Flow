@@ -22,7 +22,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.keyless.app"
+        applicationId = "com.wispr.flowapp"
         minSdk = 30
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION

@@ -7,7 +7,7 @@
 
     <application
         android:name=".KeylessApp"
-        android:label="Keyless"
+        android:label="Wispr Flow"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

@@ -62,7 +62,7 @@ class _KeylessState extends State<Keyless> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Keyless',
+    title: 'Wispr Flow',
     debugShowCheckedModeBanner: false,
     scaffoldMessengerKey: _messenger,
     theme: keylessTheme(Brightness.light),
