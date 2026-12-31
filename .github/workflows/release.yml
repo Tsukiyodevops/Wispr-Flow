@@ -91,3 +91,46 @@ jobs:
           files: dist/wispr-flow-arm64-release.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+
+      - name: Generate Xcode project & preserve Wispr Flow iOS files
+        run: |
+          mkdir -p /tmp/ios_custom
+          cp ios/Runner/Info.plist /tmp/ios_custom/Info.plist
+          cp ios/Runner/AppDelegate.swift /tmp/ios_custom/AppDelegate.swift
+          cp -R ios/Runner/Assets.xcassets/AppIcon.appiconset /tmp/ios_custom/AppIcon.appiconset
+          flutter create --platforms=ios --org com.wispr --project-name keyless .
+          cp /tmp/ios_custom/Info.plist ios/Runner/Info.plist
+          cp /tmp/ios_custom/AppDelegate.swift ios/Runner/AppDelegate.swift
+          rm -rf ios/Runner/Assets.xcassets/AppIcon.appiconset
+          cp -R /tmp/ios_custom/AppIcon.appiconset ios/Runner/Assets.xcassets/AppIcon.appiconset
+          sed -i '' 's/com\.wispr\.keyless/com.wispr.flowapp/g' ios/Runner.xcodeproj/project.pbxproj
+
+      - name: Build unsigned iOS IPA
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign
+          mkdir -p Payload dist
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry dist/wispr-flow-ios-unsigned.ipa Payload
+
+      - name: Upload iOS IPA to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name == 'main' && 'v1.0.0' || github.ref_name }}
+          name: Wispr Flow ${{ github.ref_name == 'main' && 'v1.0.0' || github.ref_name }}
+          files: dist/wispr-flow-ios-unsigned.ipa
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

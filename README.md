@@ -43,9 +43,9 @@ Speak instead of typing, in any Android app (`com.wispr.flowapp`). A frosted-gla
 
 ## Design Screens
 
-| Home | Dictionary | Snippets | Add Snippet |
-| :---: | :---: | :---: | :---: |
-| ![Home](docs/screens/home.png) | ![Dictionary](docs/screens/dictionary.png) | ![Snippets](docs/screens/snippets.png) | ![Add Snippet](docs/screens/add_snippet.png) |
+| Setup | Home | Dictionary | Snippets | Add Snippet |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Setup](docs/screens/setup.png) | ![Home](docs/screens/home.png) | ![Dictionary](docs/screens/dictionary.png) | ![Snippets](docs/screens/snippets.png) | ![Add Snippet](docs/screens/add_snippet.png) |
 
 | Style | Scratchpad | Note Editor | Settings |
 | :---: | :---: | :---: | :---: |
